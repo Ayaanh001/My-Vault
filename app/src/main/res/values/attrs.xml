@@ -1,0 +1,5 @@
+<resources>
+    <attr name="snackbarBackgroundColor" format="reference|color" />
+    <attr name="snackbarTextColor" format="reference|color" />
+    <attr name="snackbarActionTextColor" format="reference|color" />
+</resources>

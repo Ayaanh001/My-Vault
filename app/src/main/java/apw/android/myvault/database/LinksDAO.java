@@ -4,8 +4,10 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+
 import apw.android.myvault.CryptoUtil;
 import apw.android.myvault.enums.LinkEntry;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,21 +18,27 @@ public class LinksDAO {
         this.db = new LinksDatabase(context);
     }
 
+    // Insert with current timestamp (default)
     public void insertEncryptedLink(String url){
         String current_date = DateTimeUtil.getCurrentDateTimeForSQL();
+        insertEncryptedLink(url, current_date);
+    }
+
+    // 🔹 Overloaded method: Insert with custom date (for Undo restore)
+    public void insertEncryptedLink(String url, String date){
         String encryptedLink = CryptoUtil.encrypt(url);
         SQLiteDatabase database = db.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(LinksDatabase.COLUMN_NAME, encryptedLink);
-        values.put(LinksDatabase.COLUMN_DATE, current_date);
+        values.put(LinksDatabase.COLUMN_DATE, date);
         database.insert(LinksDatabase.TABLE_NAME, null, values);
         database.close();
     }
 
     public void removeEncryptedLink(int ID) {
-        SQLiteDatabase databse = db.getWritableDatabase();
-        databse.delete(LinksDatabase.TABLE_NAME, "ID = ?", new String[] {String.valueOf(ID)});
-        databse.close();
+        SQLiteDatabase database = db.getWritableDatabase();
+        database.delete(LinksDatabase.TABLE_NAME, "ID = ?", new String[] {String.valueOf(ID)});
+        database.close();
     }
 
     public List<LinkEntry> getUrlList(String sortOrder){

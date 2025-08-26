@@ -2,14 +2,19 @@ package apw.android.myvault.fragments;
 
 import android.annotation.SuppressLint;
 import android.content.*;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.*;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -21,6 +26,9 @@ import apw.android.myvault.databinding.LinksFragmentBinding;
 import apw.android.myvault.enums.LinkEntry;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.snackbar.Snackbar;
+
 import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
@@ -90,7 +98,7 @@ public class LinksFragment extends Fragment {
                 return true;
             } else if (id == R.id.menu_delete) {
                 LinksDAO dao = new LinksDAO(view.getContext());
-                dao.removeEncryptedLink(link.getID());
+                deleteLinkWithUndo(binding.getRoot(), link, dao);
                 refresh();
                 return true;
             }
@@ -102,20 +110,18 @@ public class LinksFragment extends Fragment {
 
     @SuppressLint("SetTextI18n")
     public void showBottomSheet(Context context, LinkEntry link) {
-        @SuppressLint("InflateParams") View view = LayoutInflater.from(context).inflate(R.layout.url_info, null);
+        @SuppressLint("InflateParams") View view = LayoutInflater.from(context).inflate(R.layout.uri_info, null);
         BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(context);
         bottomSheetDialog.setContentView(view);
         TextView url = view.findViewById(R.id.readonlyUrl);
         TextView dialogTitle = view.findViewById(R.id.dialog_title);
-        TextView username = view.findViewById(R.id.readonlyUsername);
-        username.setVisibility(View.GONE);
         MaterialButton delete = view.findViewById(R.id.deleteBtn);
         MaterialButton openUrl = view.findViewById(R.id.openLinkBtn);
         MaterialButton copyUrl = view.findViewById(R.id.copyUrl);
         dialogTitle.setText("URL Details");
         delete.setOnClickListener(v -> {
             LinksDAO dao = new LinksDAO(view.getContext());
-            dao.removeEncryptedLink(link.getID());
+            deleteLinkWithUndo(binding.getRoot(), link, dao);
             refresh();
             bottomSheetDialog.dismiss();
         });
@@ -139,7 +145,29 @@ public class LinksFragment extends Fragment {
         url.setText(link.getURL());
         bottomSheetDialog.show();
     }
+    private void deleteLinkWithUndo(View rootView, LinkEntry link, LinksDAO dao) {
+        dao.removeEncryptedLink(link.getID());
+        refresh();
 
+        Snackbar snackbar = Snackbar.make(rootView, "Link deleted", Snackbar.LENGTH_LONG)
+                .setAction("Undo", v -> {
+                    // Restore original link with original date
+                    dao.insertEncryptedLink(link.getURL(), link.getSavedAt());
+                    refresh();
+                });
+
+//        For spacing in left and right side
+//        View sbview = snackbar.getView();
+//        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) sbview.getLayoutParams();
+//        params.setMargins(80,params.topMargin,80,params.bottomMargin);
+//        sbview.setLayoutParams(params);
+
+        snackbar.setBackgroundTint(MaterialColors.getColor(rootView, R.attr.snackbarBackgroundColor));
+        snackbar.setTextColor(MaterialColors.getColor(rootView, R.attr.snackbarTextColor));
+        snackbar.setActionTextColor(MaterialColors.getColor(rootView, R.attr.snackbarActionTextColor));
+        snackbar.setAnchorView(R.id.bottomLayout);
+        snackbar.show();
+    }
     public void refresh() {
         LinksDAO dao = new LinksDAO(requireContext());
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());

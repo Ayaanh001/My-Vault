@@ -1,11 +1,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Base.Theme.MyVault" parent="Theme.Material3Expressive.DayNight.NoActionBar">
-        <item name="colorPrimary">?colorPrimary</item>
-        <item name="colorOnPrimary">?colorOnPrimary</item>
-        <item name="colorSecondary">?colorSecondary</item>
-        <item name="colorSurface">?colorSurface</item>
-        <item name="colorOnSurface">?colorOnSurface</item>
+        <item name="colorPrimary">?attr/colorPrimary</item>
+        <item name="colorOnPrimary">?attr/colorOnPrimary</item>
+        <item name="colorSecondary">?attr/colorSecondary</item>
+        <item name="colorSurface">?attr/colorSurface</item>
+        <item name="colorOnSurface">?attr/colorOnSurface</item>
+
+        <!-- Snackbar colors -->
+        <item name="snackbarBackgroundColor">?attr/colorSurfaceVariant</item>
+        <item name="snackbarTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="snackbarActionTextColor">?attr/colorPrimary</item>
+        <item name="snackbarStyle">@style/Widget.MyVault.Snackbar</item>
     </style>
 
     <style name="Theme.MyVault" parent="Base.Theme.MyVault" />

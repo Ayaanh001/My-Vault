@@ -1,0 +1,10 @@
+<resources>
+    <style name="Widget.MyVault.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.MyVault.Snackbar</item>
+    </style>
+
+    <style name="ShapeAppearance.MyVault.Snackbar" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+</resources>

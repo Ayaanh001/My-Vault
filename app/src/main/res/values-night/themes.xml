@@ -1,5 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
     <style name="Base.Theme.MyVault" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <!-- Snackbar in dark mode -->
+        <item name="snackbarBackgroundColor">?attr/colorSurfaceVariant</item>
+        <item name="snackbarTextColor">?attr/colorOnSurfaceVariant</item>
+        <item name="snackbarActionTextColor">?attr/colorPrimary</item>
+        <item name="snackbarStyle">@style/Widget.MyVault.Snackbar</item>
     </style>
 </resources>

@@ -28,4 +28,11 @@ public class PasswordEntry {
     public int getID() {
         return ID;
     }
+
+    public void setUSERNAME(String username) {
+        this.USERNAME = username;
+    }
+    public void setPASSWORD(String password) {
+        this.PASSWORD = password;
+    }
 }

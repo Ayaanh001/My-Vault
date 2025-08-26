@@ -32,19 +32,23 @@ public class PasswordsDAO {
 
     public void removeEncryptedPassword(int ID) {
         SQLiteDatabase db = database.getWritableDatabase();
-        db.delete(PasswordsDatabase.TABLE_NAME, "ID = ?", new String[] {String.valueOf(ID)});
+        db.delete(PasswordsDatabase.TABLE_NAME, "ID = ?", new String[]{String.valueOf(ID)});
         db.close();
     }
 
-    public List<PasswordEntry> getPasswords(String sortOrder){
+    public void updateEncryptedPassword(PasswordEntry entry) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(PasswordsDatabase.USERNAME, entry.getUSERNAME());
+        values.put(PasswordsDatabase.PASSWORD, CryptoUtil.encrypt(entry.getPASSWORD()));
+        db.update(PasswordsDatabase.TABLE_NAME, values, "ID = ?", new String[]{String.valueOf(entry.getID())});
+        db.close();
+    }
+
+    public List<PasswordEntry> getPasswords(String sortOrder) {
         List<PasswordEntry> passwords = new ArrayList<>();
         SQLiteDatabase db = database.getReadableDatabase();
-        String orderBy;
-        if ("newer".equals(sortOrder)) {
-            orderBy = PasswordsDatabase.DATE + " DESC";
-        } else {
-            orderBy = PasswordsDatabase.DATE + " ASC";
-        }
+        String orderBy = "newer".equals(sortOrder) ? PasswordsDatabase.DATE + " DESC" : PasswordsDatabase.DATE + " ASC";
         Cursor cursor = db.query(PasswordsDatabase.TABLE_NAME, null, null, null, null, null, orderBy);
         while (cursor.moveToNext()) {
             String encryptedPassword = cursor.getString(cursor.getColumnIndexOrThrow(PasswordsDatabase.PASSWORD));
